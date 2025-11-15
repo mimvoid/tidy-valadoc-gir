@@ -1,0 +1,7 @@
+.direnv
+
+# Meson build
+**/target/
+
+# Nix build
+**/result
