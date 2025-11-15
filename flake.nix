@@ -15,9 +15,12 @@
             meson
             ninja
           ];
-          buildInputs = [ pkgs.libxml2 ];
 
-          packages = [ pkgs.clang-tools ];
+          packages =
+            let
+              libxml2 = pkgs.callPackage ./nix/libxml2.nix { };
+            in
+            [ pkgs.clang-tools libxml2 ];
         };
       });
     };
