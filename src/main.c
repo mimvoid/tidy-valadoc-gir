@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include <libxml/parser.h>
@@ -21,11 +22,12 @@ struct Args {
 };
 
 xmlXPathObjectPtr getNodeSet(const xmlDocPtr doc, const xmlChar *xpath);
+char *replace(char *str, const char *target, const char *replace);
 
 int parseArgs(struct Args *args, int argc, char **argv);
 int editGir(const char *input, const char *output);
 int cleanDocs(xmlDocPtr gir);
-// void cleanDocContent(xmlNodePtr docNode);
+void cleanDocContent(xmlNodePtr docNode);
 
 int main(int argc, char **argv) {
   // Set up and parse arguments
@@ -79,31 +81,80 @@ xmlXPathObjectPtr getNodeSet(const xmlDocPtr doc, const xmlChar *xpath) {
   return result;
 }
 
-// void cleanDocContent(xmlNodePtr docNode) {
-//   xmlChar *text = xmlNodeGetContent(docNode);
-// }
+char *replace(char *str, const char *target, const char *replace) {
+  if (!str || !target || !replace) {
+    return NULL;
+  }
+
+  size_t targetLen = strlen(target);
+  if (targetLen == 0) {
+    return NULL; // Cannot replace something that is nothing
+  }
+
+  // Count the number of occurrences of the target substring
+  size_t count;
+  char *strPtr = str;
+  for (count = 0; (strPtr = strstr(strPtr, target)); count++) {
+    strPtr += targetLen;
+  }
+
+  if (count == 0) {
+    return NULL; // No occurrences found, nothing to do
+  }
+
+  // Set up the string with replacements
+  size_t replaceLen = strlen(replace);
+  char *result = malloc(strlen(str) + (replaceLen - targetLen) * count + 1);
+
+  // Save the initial location in result, and advance with tmp
+  char *tmp = result;
+  int lastReplaceDist; // Distance to end of last replacement
+
+  // Find each occurrence of the target substring again and replace them
+  while (count--) {
+    strPtr = strstr(str, target);
+    lastReplaceDist = strPtr - str;
+    tmp = strncpy(tmp, str, lastReplaceDist) + lastReplaceDist;
+    tmp = strcpy(tmp, replace) + replaceLen;
+    str += lastReplaceDist + targetLen;
+  }
+
+  strcpy(tmp, str);
+  return result;
+}
+
+void cleanDocContent(xmlNodePtr docNode) {
+  char *original = (char *)xmlNodeGetContent(docNode);
+
+  // replace handles when the input is NULL
+  char *text = replace(replace(original, "<para>", ""), "</para>", "");
+
+  if (text != NULL) {
+    xmlNodeSetContent(docNode, (const xmlChar *)text);
+  }
+}
 
 int cleanDocs(xmlDocPtr gir) {
   // Find all <doc> tags, independent of namespaces
-  xmlXPathObjectPtr xpathResult = getNodeSet(gir, (const xmlChar *)"//*[local-name()='doc']");
-  if (xpathResult == NULL) {
+  xmlXPathObjectPtr xpathObj =
+      getNodeSet(gir, (const xmlChar *)"//*[local-name()='doc']");
+
+  if (xpathObj == NULL) {
     return 1;
   }
 
-  xmlNodeSetPtr nodeset = xpathResult->nodesetval;
+  xmlNodeSetPtr nodeset = xpathObj->nodesetval;
 
   if (xmlXPathNodeSetIsEmpty(nodeset)) {
     printf("No <doc> tags found in input file, writing as-is.\n");
   } else {
     // Clean text content for all found <doc> tags
     for (int i = 0; i < nodeset->nodeNr; i++) {
-      // TODO
-      printf("Found a <doc> tag\n");
-      // cleanDocContent(nodeset->nodeTab[i]);
+      cleanDocContent(nodeset->nodeTab[i]);
     }
   }
 
-  xmlXPathFreeObject(xpathResult);
+  xmlXPathFreeObject(xpathObj);
   return 0;
 }
 
