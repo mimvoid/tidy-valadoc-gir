@@ -103,7 +103,9 @@ char *strReplace(char *str, const char *target, const char *replace) {
   }
 
   if (count == 0) {
-    return NULL; // No occurrences found, nothing to do
+    // No occurrences found, nothing to change
+    char *result = malloc(strlen(str) + 1);
+    return strcpy(result, str);
   }
 
   // Set up the string with replacements
