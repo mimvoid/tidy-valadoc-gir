@@ -5,6 +5,8 @@
 #include <libxml/parser.h>
 #include <libxml/xpath.h>
 
+#define TIDY_VALADOC_GIR_VERSION "0.1.0"
+
 static const char *USAGE = "Usage: %s [OPTIONS] <INPUT> <OUTPUT>\n";
 static const char *HELP = "Usage: %s [OPTIONS] <INPUT> <OUTPUT>\n"
                           "\n"
@@ -178,7 +180,7 @@ int parseArgs(struct Args *args, int argc, char **argv) {
       return 0;
     }
     if (strcmp(arg, "--version") == 0 || strcmp(arg, "-v") == 0) {
-      printf("TODO");
+      printf(TIDY_VALADOC_GIR_VERSION);
       return 0;
     }
     if (strncmp(arg, "-", 1) == 0) {
