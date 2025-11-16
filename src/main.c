@@ -141,7 +141,11 @@ void cleanDocContent(xmlNodePtr docNode) {
   xmlChar *original = xmlNodeGetContent(docNode);
 
   // replace handles when the input is NULL
-  char *text = fstrReplace(strReplace((char *)original, "<para>", ""), "</para>", "");
+  char *text = fstrReplace(
+      fstrReplace(fstrReplace(strReplace((char *)original, "<para>", ""),
+                              "</para>", ""),
+                  "<blockquote>", "`"),
+      "</blockquote>", "`");
   xmlFree(original);
 
   if (text != NULL) {
