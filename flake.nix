@@ -1,5 +1,5 @@
 {
-  description = "Flake";
+  description = "Flake for tidy-valadoc-gir";
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
 
   outputs = { self, nixpkgs }:
@@ -9,6 +9,8 @@
     in
     {
       devShells = toSystems (pkgs: {
+        name = "tidy-valadoc-gir";
+
         default = pkgs.mkShell {
           nativeBuildInputs = with pkgs; [
             pkg-config
