@@ -22,7 +22,9 @@ struct Args {
 };
 
 xmlXPathObjectPtr getNodeSet(const xmlDocPtr doc, const xmlChar *xpath);
-char *replace(char *str, const char *target, const char *replace);
+char *strReplace(char *str, const char *target, const char *replace);
+// Replaces all target substrings, and frees the original string
+char *fstrReplace(char *str, const char *target, const char *replace);
 
 int parseArgs(struct Args *args, int argc, char **argv);
 int editGir(const char *input, const char *output);
@@ -81,7 +83,7 @@ xmlXPathObjectPtr getNodeSet(const xmlDocPtr doc, const xmlChar *xpath) {
   return result;
 }
 
-char *replace(char *str, const char *target, const char *replace) {
+char *strReplace(char *str, const char *target, const char *replace) {
   if (!str || !target || !replace) {
     return NULL;
   }
@@ -123,11 +125,20 @@ char *replace(char *str, const char *target, const char *replace) {
   return result;
 }
 
+char *fstrReplace(char *str, const char *target, const char *replace) {
+  char *newstr = strReplace(str, target, replace);
+  if (str != NULL) {
+    free(str);
+  }
+  return newstr;
+}
+
 void cleanDocContent(xmlNodePtr docNode) {
-  char *original = (char *)xmlNodeGetContent(docNode);
+  xmlChar *original = xmlNodeGetContent(docNode);
 
   // replace handles when the input is NULL
-  char *text = replace(replace(original, "<para>", ""), "</para>", "");
+  char *text = fstrReplace(strReplace((char *)original, "<para>", ""), "</para>", "");
+  xmlFree(original);
 
   if (text != NULL) {
     xmlNodeSetContent(docNode, (const xmlChar *)text);
