@@ -20,7 +20,11 @@
             let
               libxml2 = pkgs.callPackage ./nix/libxml2.nix { };
             in
-            [ pkgs.clang-tools libxml2 ];
+            [
+              pkgs.clang-tools
+              pkgs.gdb
+              libxml2
+            ];
         };
       });
     };
